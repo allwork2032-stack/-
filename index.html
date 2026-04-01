@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ফ্যামিলি কার্ড জেনারেটর</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #263238; 
+            color: #ffffff;
+        }
+
+        .input-group {
+            background-color: #37474f;
+            border-radius: 12px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            border: 1px solid #455a64;
+        }
+        .input-group input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            width: 100%;
+            font-size: 14px;
+        }
+        .icon-box {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+
+        /* The Card Design */
+        .card-frame {
+            background-color: white;
+            padding: 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        .card-inner {
+            width: 380px;
+            height: 230px;
+            background-color: #9c27b0; 
+            background-image: radial-gradient(circle at 80% 20%, rgba(255,255,255,0.1) 0%, transparent 40%);
+            border-radius: 12px;
+            position: relative;
+            color: white;
+            padding: 15px;
+            overflow: hidden;
+        }
+
+        .gov-logo {
+            width: 42px; 
+            height: 42px;
+            background: white;
+            border-radius: 50%;
+            padding: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            left: 12px; 
+            top: 10px;  
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .photo-container {
+            width: 100px;
+            height: 115px;
+            background: #fff; /* সাদা ব্যাকগ্রাউন্ড ছবি জুম আউট হলে ভালো দেখাবে */
+            border: 1px solid #fff;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-photo {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain; /* ছবি জুম আউট করে ফ্রেমের ভেতর ফিট করবে */
+            padding: 2px; /* চারদিকে অল্প জায়গা যেন জুম আউট ইফেক্ট দেয় */
+        }
+
+        .signature-area {
+            display: flex;
+            align-items: center;
+            background: white;
+            color: black;
+            font-size: 10px;
+            border-radius: 2px;
+            margin-top: 4px;
+            width: 100px;
+            height: 22px;
+            overflow: hidden;
+        }
+        .sign-label {
+            background: #9c27b0;
+            color: white;
+            padding: 0 5px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+        }
+        .sign-value {
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+            font-style: italic;
+            font-size: 12px;
+        }
+
+        /* Realistic SIM Chip Design */
+        .gold-chip {
+            width: 46px;
+            height: 34px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffc107 50%, #b8860b 100%);
+            border-radius: 5px;
+            position: absolute;
+            right: 15px;
+            top: 110px;
+            border: 1px solid rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr 1fr;
+            padding: 1px;
+            gap: 1px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .chip-line {
+            border: 0.5px solid rgba(0,0,0,0.2);
+            border-radius: 1px;
+        }
+
+        .barcode-container {
+            position: absolute;
+            bottom: 12px;
+            right: 15px;
+            width: 200px;
+            background: white;
+            padding: 2px;
+            border-radius: 2px;
+        }
+        .barcode-stripes {
+            height: 25px; 
+            background: repeating-linear-gradient(90deg, #000, #000 1.5px, transparent 1.5px, transparent 4px);
+            width: 100%;
+        }
+
+        .download-btn {
+            background-color: #2ecc71;
+            color: white;
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+
+        @media print {
+            .no-print { display: none; }
+            body { background: white; padding: 0; }
+            .card-frame { box-shadow: none; border: 1px solid #ddd; }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-sm no-print mb-8">
+        <h1 class="text-xl font-bold mb-1">Family Card</h1>
+        <p class="text-xs text-gray-400 mb-6 italic">by tarek khambba</p>
+
+        <!-- Form Fields -->
+        <div class="input-group">
+            <div class="icon-box bg-yellow-500">🖼️</div>
+            <input type="file" id="imgFile" accept="image/*">
+        </div>
+        <div class="input-group">
+            <div class="icon-box bg-blue-500">👤</div>
+            <input type="text" id="nameInp" value="আবু রাথান নিলয়">
+        </div>
+        <div class="input-group">
+            <div class="icon-box bg-purple-500">💳</div>
+            <input type="text" id="idInp" value="946350361239">
+        </div>
+        <div class="input-group">
+            <div class="icon-box bg-red-500">📅</div>
+            <input type="text" id="expiryInp" value="১ ডিসেম্বর ২০২৬">
+        </div>
+        <div class="input-group">
+            <div class="icon-box bg-green-500">📶</div>
+            <input type="text" id="barcodeInp" value="8267 5298 2766 9876 7654">
+        </div>
+        <div class="input-group">
+            <div class="icon-box bg-gray-500">🖋️</div>
+            <input type="text" id="signInp" value="নিলয়">
+        </div>
+
+        <div class="flex gap-4 mt-6">
+            <button onclick="randomize()" class="flex-1 bg-slate-600 py-3 rounded-xl font-bold text-sm">Random Data</button>
+            <button onclick="update()" class="flex-1 bg-sky-400 py-3 rounded-xl font-bold text-sm text-black">Generate Card</button>
+        </div>
+    </div>
+
+    <!-- The Card -->
+    <div id="capture">
+        <div class="card-frame shadow-2xl">
+            <div class="card-inner">
+                <!-- Header with center aligned title -->
+                <div class="flex justify-center items-start w-full relative h-[60px]">
+                    <div class="gov-logo">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/8/84/Government_Seal_of_Bangladesh.svg" alt="BD Logo" class="w-full">
+                    </div>
+                    <div class="text-center w-full ml-10">
+                        <h2 class="text-3xl font-bold leading-tight text-yellow-400 tracking-wide">ফ্যামিলি কার্ড</h2>
+                        <p class="text-[11px] font-semibold">স্বাবলম্বী পরিবার গড়ার প্রতিশ্রুতি</p>
+                    </div>
+                </div>
+
+                <!-- Middle Content -->
+                <div class="flex mt-2 gap-4">
+                    <div class="flex flex-col">
+                        <div class="photo-container">
+                            <img id="photo" src="https://via.placeholder.com/100x115" class="user-photo">
+                        </div>
+                        <div class="signature-area shadow-sm">
+                            <div class="sign-label">স্বাক্ষর</div>
+                            <div class="sign-value" id="signVal">নিলয়</div>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 text-left space-y-1.5 mt-2">
+                        <p class="text-base font-bold">নামঃ <span id="nameVal" class="text-white">আবু রাথান নিলয়</span></p>
+                        <p class="text-[12px] font-medium">কার্ড নম্বরঃ <span id="idVal">946350361239</span></p>
+                        <p class="text-[12px] font-medium">মেয়াদঃ <span id="expiryVal">১ ডিসেম্বর ২০২৬</span></p>
+                    </div>
+                </div>
+
+                <!-- Realistic Chip with grid lines -->
+                <div class="gold-chip">
+                    <div class="chip-line"></div><div class="chip-line"></div>
+                    <div class="chip-line"></div><div class="chip-line"></div>
+                    <div class="chip-line"></div><div class="chip-line"></div>
+                </div>
+
+                <!-- Barcode Footer (Smaller Height) -->
+                <div class="barcode-container shadow-md">
+                    <p class="text-[10px] text-black text-center mb-0.5 tracking-[2px] font-bold" id="barText">8267 5298 2766 9876 7654</p>
+                    <div class="barcode-stripes"></div>
+                </div>
+                
+                <p class="absolute bottom-1 left-0 right-0 text-[8px] text-center text-black/40">https://familycard.andev.top/</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="w-full max-sm no-print">
+        <button onclick="window.print()" class="download-btn">Download Image</button>
+        <p class="text-center text-gray-500 text-xs mt-6">Developed by <span class="text-blue-400">ANDEV</span></p>
+    </div>
+
+    <script>
+        // Photo Upload
+        document.getElementById('imgFile').addEventListener('change', function(e) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                document.getElementById('photo').src = reader.result;
+            }
+            if(e.target.files[0]) reader.readAsDataURL(e.target.files[0]);
+        });
+
+        function update() {
+            document.getElementById('nameVal').innerText = document.getElementById('nameInp').value;
+            document.getElementById('idVal').innerText = document.getElementById('idInp').value;
+            document.getElementById('expiryVal').innerText = document.getElementById('expiryInp').value;
+            document.getElementById('barText').innerText = document.getElementById('barcodeInp').value;
+            document.getElementById('signVal').innerText = document.getElementById('signInp').value;
+        }
+
+        function randomize() {
+            const r = () => Math.floor(Math.random() * 9000) + 1000;
+            document.getElementById('idInp').value = r() + "" + r() + "" + r();
+            document.getElementById('barcodeInp').value = `${r()} ${r()} ${r()} ${r()} ${r()}`;
+            update();
+        }
+    </script>
+</body>
+</html>
